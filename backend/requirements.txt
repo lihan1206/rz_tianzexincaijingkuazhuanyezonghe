@@ -1,0 +1,8 @@
+fastapi==0.115.8
+uvicorn[standard]==0.34.0
+SQLAlchemy==2.0.38
+PyMySQL==1.1.1
+python-multipart==0.0.20
+pydantic==2.10.6
+reportlab==4.2.5
+

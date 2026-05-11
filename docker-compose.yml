@@ -1,0 +1,57 @@
+services:
+  db:
+    image: docker.m.daocloud.io/library/mysql:8.0
+    container_name: tianzexin-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: training_platform
+      MYSQL_USER: platform
+      MYSQL_PASSWORD: platform123
+      TZ: Asia/Shanghai
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    container_name: tianzexin-backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_SECRET: "tianzexin-secret-key"
+      DATABASE_URL: "mysql+pymysql://platform:platform123@db:3306/training_platform?charset=utf8mb4"
+      UPLOAD_DIR: /data/uploads
+      TZ: Asia/Shanghai
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads_data:/data/uploads
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: tianzexin-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  db_data:
+  uploads_data:
